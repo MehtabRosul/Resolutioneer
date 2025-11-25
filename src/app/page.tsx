@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <div className="flex-1 w-full flex flex-col items-center">
       {/* Hero Section */}
-      <section className="w-full py-20 md:py-32 lg:py-40 bg-gradient-to-br from-primary/20 via-background to-background text-center">
+      <section className="w-full py-20 md:py-32 lg:py-40 bg-gradient-to-br from-primary/20 via-background to-background/80 text-center bg-200% animate-gradient">
         <div className="container px-4 md:px-6">
           <div className="max-w-3xl mx-auto space-y-4">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tighter text-primary-foreground">
