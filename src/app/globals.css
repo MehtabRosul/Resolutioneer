@@ -66,4 +66,8 @@
   body {
     @apply bg-background text-foreground;
   }
+  .bg-grid-pattern {
+    background-image: radial-gradient(circle at center, hsl(var(--primary)/0.05) 0, hsl(var(--primary)/0.05) 1px, transparent 1px, transparent 100%);
+    background-size: 2rem 2rem;
+  }
 }
