@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <div className="flex-1 w-full flex flex-col items-center">
       {/* Hero Section */}
-      <section className="w-full py-20 md:py-32 lg:py-40 bg-gradient-to-br from-primary/20 via-background to-background/80 text-center bg-200% animate-gradient">
+      <section className="w-full py-20 md:py-32 lg:py-40 bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-primary/20 text-center bg-200% animate-gradient">
         <div className="container px-4 md:px-6">
           <div className="max-w-3xl mx-auto space-y-4">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold font-headline tracking-tighter text-primary-foreground">
@@ -88,6 +88,13 @@ export default function Home() {
                                 <h3 className="font-semibold text-lg">Download & Share</h3>
                                 <p className="text-muted-foreground">Grab your perfectly compressed video and share it with the world.</p>
                             </div>
+                        </div>
+                         <div className="pt-4">
+                          <Button asChild variant="outline">
+                            <Link href="/about">
+                              Learn more about us <ArrowRight className="ml-2 h-4 w-4" />
+                            </Link>
+                          </Button>
                         </div>
                     </div>
                     <div className="relative aspect-video rounded-lg overflow-hidden shadow-lg group">
