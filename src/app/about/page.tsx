@@ -8,7 +8,7 @@ export default function AboutPage() {
 
   return (
     <div className="bg-secondary flex-1">
-      <div className="container mx-auto max-w-5xl py-16 px-4">
+      <div className="container mx-auto max-w-5xl py-12 md:py-16 px-4">
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary-foreground">About Resolutioneer</h1>
@@ -39,7 +39,7 @@ export default function AboutPage() {
 
           {/* Text Content */}
           <div className="md:col-span-3 space-y-6">
-            <h2 className="text-3xl font-headline text-primary">Our Mission</h2>
+            <h2 className="text-2xl md:text-3xl font-headline text-primary">Our Mission</h2>
             <p className="text-lg text-muted-foreground">
               In a world where sharing moments is everything, video quality and file size matter. Resolutioneer was born from a simple idea: video compression should be easy. Whether you're a content creator aiming for the perfect Instagram post, or just trying to send a video to family via WhatsApp, we've got you covered.
             </p>

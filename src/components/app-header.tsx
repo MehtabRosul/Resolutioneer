@@ -20,7 +20,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm shadow-primary/5">
       <div className="container flex h-16 items-center">
-        <div className="mr-auto flex">
+        <div className="mr-auto flex items-center">
           <Link
             href="/"
             className="flex items-center space-x-2"
@@ -30,11 +30,17 @@ export function AppHeader() {
           </Link>
         </div>
 
-        <div className="flex items-center justify-end space-x-2 md:ml-4">
+        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          <Link href="/about" className={cn("transition-colors hover:text-primary", pathname === "/about" ? "text-foreground" : "text-muted-foreground")}>
+            About
+          </Link>
+        </nav>
+
+        <div className="flex items-center justify-end space-x-2 ml-4">
           <Button asChild className="hidden sm:flex">
             <Link href="/compress">
               <Sparkles className="mr-2 h-4 w-4" />
-              Compress Video
+              Compress File
             </Link>
           </Button>
 
@@ -48,6 +54,15 @@ export function AppHeader() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
               <div className="p-4">
+                 <div className="mb-8">
+                    <Link
+                      href="/"
+                      className="flex items-center space-x-2"
+                      onClick={() => setSheetOpen(false)}
+                    >
+                      <Logo />
+                    </Link>
+                  </div>
                 <nav className="flex flex-col gap-4">
                   <Link
                       href={'/'}
@@ -79,7 +94,7 @@ export function AppHeader() {
                       onClick={() => setSheetOpen(false)}
                     >
                       <Sparkles className="mr-2 h-5 w-5" />
-                      Compress Video
+                      Compress File
                     </Link>
                   </Button>
                 </nav>

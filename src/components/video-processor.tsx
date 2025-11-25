@@ -209,7 +209,7 @@ export function VideoProcessor() {
     <Card className="shadow-2xl shadow-primary/10 bg-card/80 backdrop-blur-xl border-border/20 w-full overflow-hidden">
         <div className="grid md:grid-cols-2">
             {/* Left Side - Preview & Upload */}
-            <div className={cn("p-6 md:p-8 flex flex-col justify-center", step !== 'upload' ? 'bg-secondary/50' : 'bg-transparent')}>
+            <div className={cn("p-4 sm:p-6 md:p-8 flex flex-col justify-center", step !== 'upload' ? 'bg-secondary/50' : 'bg-transparent')}>
                 {step === 'upload' && (
                     <div
                         className={cn(
@@ -222,8 +222,8 @@ export function VideoProcessor() {
                         onDrop={handleDrop}
                     >
                          <div className="text-center">
-                            <UploadCloud className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-foreground">Drag & drop your file</h3>
+                            <UploadCloud className="w-10 h-10 sm:w-12 sm:h-12 text-muted-foreground/50 mx-auto mb-4" />
+                            <h3 className="text-base sm:text-lg font-medium text-foreground">Drag & drop your file</h3>
                             <p className="text-muted-foreground text-sm mb-4">or click to browse</p>
                             <Button variant="outline" size="sm" onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>
                                 Select File
@@ -243,7 +243,7 @@ export function VideoProcessor() {
                         {fileType === 'video' ? (
                             <video src={previewUrl} controls className="w-full h-full object-contain" />
                         ): (
-                            <Image src={previewUrl} alt="File preview" layout="fill" objectFit="contain" />
+                            <Image src={previewUrl} alt="File preview" fill objectFit="contain" />
                         )}
                         <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                             <Button variant="destructive" size="icon" className="h-8 w-8" onClick={reset}>
@@ -256,27 +256,27 @@ export function VideoProcessor() {
             </div>
             
             {/* Right Side - Steps */}
-            <div className="p-6 md:p-8 flex flex-col justify-center">
+            <div className="p-4 sm:p-6 md:p-8 flex flex-col justify-center">
                 {step === 'upload' && (
                     <div className="text-center md:text-left">
                         <div className="mx-auto md:mx-0 bg-primary/10 p-3 rounded-full w-fit mb-4">
                             <Sparkles className="w-6 h-6 text-primary" />
                         </div>
-                        <h2 className="text-2xl font-bold font-headline text-foreground">Start Compressing</h2>
+                        <h2 className="text-xl sm:text-2xl font-bold font-headline text-foreground">Start Compressing</h2>
                         <p className="text-muted-foreground mt-2">Begin by uploading your file. Our tool supports any format and files of any size, up to multiple GBs.</p>
                     </div>
                 )}
 
                 {step === 'options' && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                         <div>
-                            <h2 className="text-2xl font-bold font-headline text-foreground">Choose Your Settings</h2>
+                            <h2 className="text-xl sm:text-2xl font-bold font-headline text-foreground">Choose Your Settings</h2>
                             <p className="text-muted-foreground mt-1">Select a profile to optimize your file for any platform.</p>
                         </div>
                         <div className="p-4 bg-secondary rounded-lg flex items-center gap-4 border border-border">
                             {fileType === 'video' ? <FileVideo className="w-6 h-6 text-primary flex-shrink-0" /> : <FileImage className="w-6 h-6 text-primary flex-shrink-0" />}
                             <div>
-                                <p className="font-medium text-foreground truncate" title={fileDetails?.name}>{fileDetails?.name}</p>
+                                <p className="font-medium text-foreground truncate text-sm sm:text-base" title={fileDetails?.name}>{fileDetails?.name}</p>
                                 <p className="text-sm text-muted-foreground">Original Size: {fileDetails?.size}</p>
                             </div>
                         </div>
@@ -305,34 +305,34 @@ export function VideoProcessor() {
                 {step === 'compressing' && (
                      <div className="flex flex-col items-center justify-center text-center space-y-4">
                         <Loader2 className="w-12 h-12 text-primary animate-spin" />
-                        <h2 className="text-2xl font-bold font-headline">Optimizing File...</h2>
+                        <h2 className="text-xl sm:text-2xl font-bold font-headline">Optimizing File...</h2>
                         <Progress value={progress} className="w-full h-2" />
                         <p className="text-lg font-medium text-primary">{Math.floor(progress)}%</p>
                     </div>
                 )}
 
                 {step === 'complete' && (
-                    <div className="space-y-6">
+                    <div className="space-y-4 sm:space-y-6">
                          <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto text-center">
                             <CheckCircle2 className="w-8 h-8"/>
                         </div>
                         <div className='text-center'>
-                            <h2 className="text-2xl font-bold font-headline">Compression Complete!</h2>
+                            <h2 className="text-xl sm:text-2xl font-bold font-headline">Compression Complete!</h2>
                             <p className="text-muted-foreground mt-1">Your file is ready for the world.</p>
                         </div>
                         <div className="p-4 bg-secondary rounded-lg border border-border space-y-3">
                              <div className="flex justify-around text-center">
                                 <div>
                                     <div className="text-xs text-muted-foreground">Original</div>
-                                    <div className="font-bold text-lg text-foreground line-through">{fileDetails?.size}</div>
+                                    <div className="font-bold text-base sm:text-lg text-foreground line-through">{fileDetails?.size}</div>
                                 </div>
                                 <div>
                                     <div className="text-xs text-muted-foreground">New Size</div>
-                                    <div className="font-bold text-lg text-primary">{fileDetails?.newSize}</div>
+                                    <div className="font-bold text-base sm:text-lg text-primary">{fileDetails?.newSize}</div>
                                 </div>
                                 <div>
                                     <div className="text-xs text-muted-foreground">Reduction</div>
-                                    <Badge variant="secondary" className="font-bold text-lg text-green-400 border-green-400/20">{fileDetails?.reduction}</Badge>
+                                    <Badge variant="secondary" className="font-bold text-base sm:text-lg text-green-400 border-green-400/20">{fileDetails?.reduction}</Badge>
                                 </div>
                             </div>
                         </div>

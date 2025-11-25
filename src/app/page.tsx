@@ -71,22 +71,22 @@ export default function Home() {
                         <div className="flex items-start gap-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary text-primary-foreground font-bold text-xl">1</div>
                             <div>
-                                <h3 className="font-semibold text-lg">Upload Your Video</h3>
-                                <p className="text-muted-foreground">Drag and drop your video file or select it from your device.</p>
+                                <h3 className="font-semibold text-lg">Upload Your File</h3>
+                                <p className="text-muted-foreground">Drag and drop your video or image file, or select it from your device.</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary text-primary-foreground font-bold text-xl">2</div>
                             <div>
                                 <h3 className="font-semibold text-lg">Choose a Profile</h3>
-                                <p className="text-muted-foreground">Select an optimization profile, like 'Instagram Story' or 'WhatsApp'.</p>
+                                <p className="text-muted-foreground">Select an optimization profile, like 'Instagram Story' or 'Web Optimized'.</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4">
                             <div className="flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-primary text-primary-foreground font-bold text-xl">3</div>
                             <div>
                                 <h3 className="font-semibold text-lg">Download & Share</h3>
-                                <p className="text-muted-foreground">Grab your perfectly compressed video and share it with the world.</p>
+                                <p className="text-muted-foreground">Grab your perfectly compressed file and share it with the world.</p>
                             </div>
                         </div>
                          <div className="pt-4">
@@ -120,12 +120,12 @@ export default function Home() {
           <Card className="bg-primary text-primary-foreground border-0">
             <CardContent className="p-10 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="text-center md:text-left">
-                <h2 className="text-3xl font-bold font-headline">Ready to Optimize?</h2>
+                <h2 className="text-2xl md:text-3xl font-bold font-headline">Ready to Optimize?</h2>
                 <p className="mt-2 opacity-80">Stop worrying about file sizes and start sharing your moments.</p>
               </div>
               <Button asChild size="lg" variant="secondary" className="group flex-shrink-0">
                 <Link href="/compress">
-                  Compress a Video Now <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  Compress a File Now <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
               </Button>
             </CardContent>
