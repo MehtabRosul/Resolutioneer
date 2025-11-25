@@ -10,7 +10,6 @@ import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
 const navLinks = [
-  { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
 ];
 
@@ -31,25 +30,6 @@ export function AppHeader() {
           </Link>
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-4">
-          {navLinks.map((link) => (
-            <Button asChild variant="ghost" key={link.href}>
-              <Link
-                href={link.href}
-                className={cn(
-                  'transition-colors hover:text-primary',
-                  pathname === link.href
-                    ? 'text-primary font-semibold'
-                    : 'text-muted-foreground'
-                )}
-              >
-                {link.label}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-
         <div className="flex items-center justify-end space-x-2 md:ml-4">
           <Button asChild className="hidden sm:flex">
             <Link href="/compress">
@@ -69,21 +49,30 @@ export function AppHeader() {
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
               <div className="p-4">
                 <nav className="flex flex-col gap-4">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
+                  <Link
+                      href={'/'}
                       onClick={() => setSheetOpen(false)}
                       className={cn(
                         'text-lg font-medium transition-colors hover:text-primary',
-                        pathname === link.href
+                        pathname === '/'
                           ? 'text-primary'
                           : 'text-muted-foreground'
                       )}
                     >
-                      {link.label}
+                      Home
                     </Link>
-                  ))}
+                   <Link
+                      href={'/about'}
+                      onClick={() => setSheetOpen(false)}
+                      className={cn(
+                        'text-lg font-medium transition-colors hover:text-primary',
+                        pathname === '/about'
+                          ? 'text-primary'
+                          : 'text-muted-foreground'
+                      )}
+                    >
+                      About
+                    </Link>
                   <Button asChild size="lg" className="mt-4">
                     <Link
                       href="/compress"

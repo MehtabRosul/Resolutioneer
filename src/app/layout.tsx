@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { Inter, Lexend } from 'next/font/google';
 import { cn } from '@/lib/utils';
+import { AppFooter } from '@/components/app-footer';
 
 const fontBody = Inter({
   subsets: ['latin'],
@@ -32,6 +33,7 @@ export default function RootLayout({
         <main className="flex-1 flex flex-col">
           {children}
         </main>
+        <AppFooter />
         <Toaster />
       </body>
     </html>
