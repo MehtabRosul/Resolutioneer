@@ -110,6 +110,28 @@ export function VideoProcessor() {
     setProgress(0);
   };
 
+  const handleDownload = () => {
+    if (!videoPreview || !file) {
+      toast({
+        variant: 'destructive',
+        title: 'Download Error',
+        description: 'No video file available to download.',
+      });
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = videoPreview;
+    link.download = `compressed-${file.name}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    toast({ 
+        title: 'Download Started!', 
+        description: 'Your video is on its way.'
+    });
+  }
+
   useEffect(() => {
     if (step === 'compressing') {
       const interval = setInterval(() => {
@@ -277,7 +299,7 @@ export function VideoProcessor() {
                             </div>
                         </div>
                         <div className="flex flex-col sm:flex-row gap-2">
-                             <Button className="w-full" size="lg" onClick={() => toast({ title: 'Download Started!', description: 'Your video is on its way.'})}>
+                             <Button className="w-full" size="lg" onClick={handleDownload}>
                                 <Download className="mr-2 h-5 w-5" />
                                 Download Video
                             </Button>
