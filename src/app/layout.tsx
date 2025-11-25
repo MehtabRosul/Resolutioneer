@@ -2,6 +2,18 @@ import type { Metadata } from 'next';
 import { AppHeader } from '@/components/app-header';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
+import { Inter, Lexend } from 'next/font/google';
+import { cn } from '@/lib/utils';
+
+const fontBody = Inter({
+  subsets: ['latin'],
+  variable: '--font-body',
+});
+
+const fontHeadline = Lexend({
+  subsets: ['latin'],
+  variable: '--font-headline',
+});
 
 export const metadata: Metadata = {
   title: 'Resolutioneer',
@@ -15,15 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="font-body antialiased min-h-screen flex flex-col">
+      <body className={cn("font-body antialiased min-h-screen flex flex-col", fontBody.variable, fontHeadline.variable)}>
         <AppHeader />
         <main className="flex-1 flex flex-col">
           {children}

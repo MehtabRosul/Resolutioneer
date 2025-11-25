@@ -1,37 +1,28 @@
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Building, Users, Zap } from 'lucide-react';
 
 export default function AboutPage() {
-  const aboutImage = PlaceHolderImages.find(img => img.id === "about-page-image");
+  const aboutImage = PlaceHolderImages.find(img => img.id === 'about-page-image');
 
   return (
-    <div className="container mx-auto max-w-4xl py-12 px-4">
-      <Card className="overflow-hidden shadow-xl">
-        <CardHeader className="bg-primary/10">
-          <CardTitle className="text-3xl font-headline text-primary">About Resolutioneer</CardTitle>
-        </CardHeader>
-        <CardContent className="p-8 grid md:grid-cols-2 gap-8 items-center">
-          <div className="space-y-4 text-foreground/90">
-            <p className="text-lg">
-              Welcome to Resolutioneer, your go-to solution for effortless video compression.
-            </p>
-            <p>
-              In a world where sharing moments is everything, video quality and file size matter. Whether you're a content creator aiming for the perfect Instagram post, or just trying to send a video to family via WhatsApp, we've got you covered. Resolutioneer was built to simplify the complex process of video compression, offering pre-configured profiles for all major social media platforms.
-            </p>
-            <p>
-              Our mission is to provide a fast, intuitive, and powerful tool that empowers anyone to optimize their videos without needing technical expertise. Just upload, select your target platform, and let us handle the rest.
-            </p>
-            <div className="pt-4">
-              <h3 className="font-semibold text-primary">A Product of EncryptArx (ECX)</h3>
-              <p className="text-sm text-foreground/70">
-                Resolutioneer is proudly developed and maintained by the innovative team at EncryptArx (ECX), a company dedicated to building practical and user-friendly digital solutions.
-              </p>
-            </div>
-          </div>
-          <div className="relative aspect-square md:aspect-[4/3] rounded-lg overflow-hidden shadow-lg group">
-             {aboutImage && (
-               <Image
+    <div className="bg-secondary flex-1">
+      <div className="container mx-auto max-w-5xl py-16 px-4">
+        {/* Header */}
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary-foreground">About Resolutioneer</h1>
+          <p className="text-lg text-muted-foreground mt-2 max-w-2xl mx-auto">
+            Simplifying video for a connected world. We're dedicated to making digital sharing seamless and efficient for everyone.
+          </p>
+        </div>
+
+        {/* Core Content */}
+        <div className="grid md:grid-cols-5 gap-8 items-center">
+          {/* Image */}
+          <div className="md:col-span-2 relative aspect-[4/5] rounded-lg overflow-hidden shadow-lg group">
+            {aboutImage && (
+              <Image
                 src={aboutImage.imageUrl}
                 alt={aboutImage.description}
                 fill
@@ -39,10 +30,46 @@ export default function AboutPage() {
                 data-ai-hint={aboutImage.imageHint}
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+             <div className="absolute bottom-0 left-0 p-6">
+                <h3 className="font-semibold text-xl text-white font-headline">EncryptArx (ECX)</h3>
+                <p className="text-sm text-white/80">Innovating for a simpler digital future.</p>
+              </div>
           </div>
-        </CardContent>
-      </Card>
+
+          {/* Text Content */}
+          <div className="md:col-span-3 space-y-6">
+            <h2 className="text-3xl font-headline text-primary">Our Mission</h2>
+            <p className="text-lg text-muted-foreground">
+              In a world where sharing moments is everything, video quality and file size matter. Resolutioneer was born from a simple idea: video compression should be easy. Whether you're a content creator aiming for the perfect Instagram post, or just trying to send a video to family via WhatsApp, we've got you covered.
+            </p>
+            <p className="text-muted-foreground">
+              Our mission is to provide a fast, intuitive, and powerful tool that empowers anyone to optimize their videos without needing technical expertise. Just upload, select your target platform, and let us handle the rest. We believe in breaking down technical barriers to enhance digital communication.
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
+              <div className="flex items-start gap-4 p-4 rounded-lg bg-background/50">
+                  <div className="p-2 bg-primary/10 rounded-md">
+                    <Zap className="h-6 w-6 text-primary"/>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Our Vision</h4>
+                    <p className="text-sm text-muted-foreground">To be the #1 tool for effortless video optimization.</p>
+                  </div>
+              </div>
+               <div className="flex items-start gap-4 p-4 rounded-lg bg-background/50">
+                  <div className="p-2 bg-primary/10 rounded-md">
+                    <Users className="h-6 w-6 text-primary"/>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold">Who We Are</h4>
+                    <p className="text-sm text-muted-foreground">A passionate team at EncryptArx (ECX) building practical tools.</p>
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
