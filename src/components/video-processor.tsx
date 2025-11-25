@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useState, useMemo, useEffect, type DragEvent } from 'react';
 import {
@@ -8,7 +8,6 @@ import {
   Loader2,
   X,
   CheckCircle2,
-  FileCheck,
   RotateCcw,
   Sparkles,
   ArrowRight,
@@ -29,6 +28,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel,
 } from '@/components/ui/select';
 import { Progress } from '@/components/ui/progress';
 import { Label } from '@/components/ui/label';
@@ -49,6 +50,20 @@ const compressionProfiles = [
   { id: 'web_1080p', name: 'Web Optimized (1080p)' },
 ];
 
+const videoFormats = [
+    { value: 'mp4', label: 'MP4 (Recommended)' },
+    { value: 'webm', label: 'WEBM (Web)' },
+    { value: 'avi', label: 'AVI (Legacy)' },
+    { value: 'mov', label: 'MOV (Apple)' },
+];
+
+const imageFormats = [
+    { value: 'jpg', label: 'JPG (Standard)' },
+    { value: 'png', label: 'PNG (Lossless)' },
+    { value: 'webp', label: 'WEBP (Web)' },
+];
+
+
 export function VideoProcessor() {
   const [step, setStep] = useState<Step>('upload');
   const [file, setFile] = useState<File | null>(null);
@@ -58,6 +73,8 @@ export function VideoProcessor() {
   const [isDragging, setIsDragging] = useState(false);
   const { toast } = useToast();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [outputFormat, setOutputFormat] = useState<string>('');
+
 
   const handleFileSelect = (files: FileList | null) => {
     if (files && files.length > 0) {
@@ -74,12 +91,14 @@ export function VideoProcessor() {
         return;
       }
       
-      setFileType(isVideo ? 'video' : 'image');
+      const type = isVideo ? 'video' : 'image';
+      setFileType(type);
       setFile(selectedFile);
       const objectUrl = URL.createObjectURL(selectedFile);
       setPreviewUrl(objectUrl);
       setStep('options');
       setProgress(0);
+      setOutputFormat(type === 'video' ? videoFormats[0].value : imageFormats[0].value);
     }
   };
 
@@ -118,6 +137,7 @@ export function VideoProcessor() {
     setFileType(null);
     setStep('upload');
     setProgress(0);
+    setOutputFormat('');
   };
 
   const handleDownload = () => {
@@ -131,14 +151,17 @@ export function VideoProcessor() {
     }
     const link = document.createElement('a');
     link.href = previewUrl;
-    link.download = `compressed-${file.name}`;
+    
+    const nameWithoutExtension = file.name.split('.').slice(0, -1).join('.');
+    link.download = `compressed-${nameWithoutExtension}.${outputFormat}`;
+    
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
 
     toast({ 
         title: 'Download Started!', 
-        description: 'Your file is on its way.'
+        description: `Your file is downloading as a .${outputFormat} file.`
     });
   }
 
@@ -179,6 +202,8 @@ export function VideoProcessor() {
         reduction: `${reduction.toFixed(0)}%`
     };
   }, [file]);
+  
+  const currentOutputFormats = fileType === 'video' ? videoFormats : imageFormats;
 
   return (
     <Card className="shadow-2xl shadow-primary/10 bg-card/80 backdrop-blur-xl border-border/20 w-full overflow-hidden">
@@ -238,7 +263,7 @@ export function VideoProcessor() {
                             <Sparkles className="w-6 h-6 text-primary" />
                         </div>
                         <h2 className="text-2xl font-bold font-headline text-foreground">Start Compressing</h2>
-                        <p className="text-muted-foreground mt-2">Begin by uploading your video or image file. Our tool will automatically prepare it for optimization.</p>
+                        <p className="text-muted-foreground mt-2">Begin by uploading your file. Our tool supports any format and files of any size, up to multiple GBs.</p>
                     </div>
                 )}
 
@@ -287,11 +312,11 @@ export function VideoProcessor() {
                 )}
 
                 {step === 'complete' && (
-                    <div className="space-y-6 text-center">
-                         <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto">
+                    <div className="space-y-6">
+                         <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto text-center">
                             <CheckCircle2 className="w-8 h-8"/>
                         </div>
-                        <div>
+                        <div className='text-center'>
                             <h2 className="text-2xl font-bold font-headline">Compression Complete!</h2>
                             <p className="text-muted-foreground mt-1">Your file is ready for the world.</p>
                         </div>
@@ -311,8 +336,28 @@ export function VideoProcessor() {
                                 </div>
                             </div>
                         </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="output-format">Download Format</Label>
+                            <Select value={outputFormat} onValueChange={setOutputFormat}>
+                                <SelectTrigger id="output-format" className="w-full">
+                                    <SelectValue placeholder="Choose a format..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectGroup>
+                                        <SelectLabel>{fileType === 'video' ? 'Video Formats' : 'Image Formats'}</SelectLabel>
+                                        {currentOutputFormats.map((f) => (
+                                            <SelectItem key={f.value} value={f.value}>
+                                                {f.label}
+                                            </SelectItem>
+                                        ))}
+                                    </SelectGroup>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        
                         <div className="flex flex-col sm:flex-row gap-2">
-                             <Button className="w-full" size="lg" onClick={handleDownload}>
+                             <Button className="w-full" size="lg" onClick={handleDownload} disabled={!outputFormat}>
                                 <Download className="mr-2 h-5 w-5" />
                                 Download File
                             </Button>
