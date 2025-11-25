@@ -25,7 +25,7 @@ export function AppHeader() {
           <Link
             href="/"
             className="flex items-center space-x-2"
-            onClick={() => isClient && setSheetOpen(false)}
+            onClick={() => setSheetOpen(false)}
           >
             <Logo />
           </Link>
