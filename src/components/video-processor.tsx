@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Sparkles,
   ArrowRight,
+  FileImage,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -34,8 +35,10 @@ import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import Image from 'next/image';
 
 type Step = 'upload' | 'options' | 'compressing' | 'complete';
+type FileType = 'video' | 'image' | null;
 
 const compressionProfiles = [
   { id: 'whatsapp', name: 'WhatsApp Status' },
@@ -49,26 +52,32 @@ const compressionProfiles = [
 export function VideoProcessor() {
   const [step, setStep] = useState<Step>('upload');
   const [file, setFile] = useState<File | null>(null);
+  const [fileType, setFileType] = useState<FileType>(null);
   const [progress, setProgress] = useState(0);
   const [profile, setProfile] = useState<string>(compressionProfiles[4].id);
   const [isDragging, setIsDragging] = useState(false);
   const { toast } = useToast();
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const handleFileSelect = (files: FileList | null) => {
     if (files && files.length > 0) {
       const selectedFile = files[0];
-      if (!selectedFile.type.startsWith('video/')) {
+      const isVideo = selectedFile.type.startsWith('video/');
+      const isImage = selectedFile.type.startsWith('image/');
+
+      if (!isVideo && !isImage) {
         toast({
           variant: 'destructive',
           title: 'Invalid File Type',
-          description: 'Please upload a valid video file.',
+          description: 'Please upload a valid video or image file.',
         });
         return;
       }
+      
+      setFileType(isVideo ? 'video' : 'image');
       setFile(selectedFile);
-      const videoUrl = URL.createObjectURL(selectedFile);
-      setVideoPreview(videoUrl);
+      const objectUrl = URL.createObjectURL(selectedFile);
+      setPreviewUrl(objectUrl);
       setStep('options');
       setProgress(0);
     }
@@ -101,26 +110,27 @@ export function VideoProcessor() {
   };
 
   const reset = () => {
-    if (videoPreview) {
-        URL.revokeObjectURL(videoPreview);
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
     }
     setFile(null);
-    setVideoPreview(null);
+    setPreviewUrl(null);
+    setFileType(null);
     setStep('upload');
     setProgress(0);
   };
 
   const handleDownload = () => {
-    if (!videoPreview || !file) {
+    if (!previewUrl || !file) {
       toast({
         variant: 'destructive',
         title: 'Download Error',
-        description: 'No video file available to download.',
+        description: 'No file available to download.',
       });
       return;
     }
     const link = document.createElement('a');
-    link.href = videoPreview;
+    link.href = previewUrl;
     link.download = `compressed-${file.name}`;
     document.body.appendChild(link);
     link.click();
@@ -128,7 +138,7 @@ export function VideoProcessor() {
 
     toast({ 
         title: 'Download Started!', 
-        description: 'Your video is on its way.'
+        description: 'Your file is on its way.'
     });
   }
 
@@ -148,14 +158,13 @@ export function VideoProcessor() {
     }
   }, [step]);
   
-  // Clean up object URL on component unmount
   useEffect(() => {
     return () => {
-      if (videoPreview) {
-        URL.revokeObjectURL(videoPreview);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
       }
     };
-  }, [videoPreview]);
+  }, [previewUrl]);
 
   const fileDetails = useMemo(() => {
     if (!file) return null;
@@ -189,7 +198,7 @@ export function VideoProcessor() {
                     >
                          <div className="text-center">
                             <UploadCloud className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
-                            <h3 className="text-lg font-medium text-foreground">Drag & drop your video</h3>
+                            <h3 className="text-lg font-medium text-foreground">Drag & drop your file</h3>
                             <p className="text-muted-foreground text-sm mb-4">or click to browse</p>
                             <Button variant="outline" size="sm" onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>
                                 Select File
@@ -197,20 +206,24 @@ export function VideoProcessor() {
                          </div>
                         <input
                             type="file"
-                            accept="video/*"
+                            accept="video/*,image/*"
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                             onChange={(e) => handleFileSelect(e.target.files)}
-                            aria-label="Upload video"
+                            aria-label="Upload file"
                         />
                     </div>
                 )}
-                {step !== 'upload' && videoPreview && (
+                {step !== 'upload' && previewUrl && (
                     <div className="w-full aspect-video rounded-lg overflow-hidden bg-black relative group">
-                        <video src={videoPreview} controls className="w-full h-full object-contain" />
+                        {fileType === 'video' ? (
+                            <video src={previewUrl} controls className="w-full h-full object-contain" />
+                        ): (
+                            <Image src={previewUrl} alt="File preview" layout="fill" objectFit="contain" />
+                        )}
                         <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                             <Button variant="destructive" size="icon" className="h-8 w-8" onClick={reset}>
                                 <X className="h-4 w-4" />
-                                <span className="sr-only">Remove Video</span>
+                                <span className="sr-only">Remove File</span>
                             </Button>
                         </div>
                     </div>
@@ -225,7 +238,7 @@ export function VideoProcessor() {
                             <Sparkles className="w-6 h-6 text-primary" />
                         </div>
                         <h2 className="text-2xl font-bold font-headline text-foreground">Start Compressing</h2>
-                        <p className="text-muted-foreground mt-2">Begin by uploading your video file. Our tool will automatically prepare it for optimization.</p>
+                        <p className="text-muted-foreground mt-2">Begin by uploading your video or image file. Our tool will automatically prepare it for optimization.</p>
                     </div>
                 )}
 
@@ -233,10 +246,10 @@ export function VideoProcessor() {
                     <div className="space-y-6">
                         <div>
                             <h2 className="text-2xl font-bold font-headline text-foreground">Choose Your Settings</h2>
-                            <p className="text-muted-foreground mt-1">Select a profile to optimize your video for any platform.</p>
+                            <p className="text-muted-foreground mt-1">Select a profile to optimize your file for any platform.</p>
                         </div>
                         <div className="p-4 bg-secondary rounded-lg flex items-center gap-4 border border-border">
-                            <FileCheck className="w-6 h-6 text-primary flex-shrink-0" />
+                            {fileType === 'video' ? <FileVideo className="w-6 h-6 text-primary flex-shrink-0" /> : <FileImage className="w-6 h-6 text-primary flex-shrink-0" />}
                             <div>
                                 <p className="font-medium text-foreground truncate" title={fileDetails?.name}>{fileDetails?.name}</p>
                                 <p className="text-sm text-muted-foreground">Original Size: {fileDetails?.size}</p>
@@ -258,7 +271,7 @@ export function VideoProcessor() {
                             </Select>
                         </div>
                         <Button className="w-full" size="lg" onClick={startCompression}>
-                            Compress Video
+                            Compress File
                             <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                     </div>
@@ -267,7 +280,7 @@ export function VideoProcessor() {
                 {step === 'compressing' && (
                      <div className="flex flex-col items-center justify-center text-center space-y-4">
                         <Loader2 className="w-12 h-12 text-primary animate-spin" />
-                        <h2 className="text-2xl font-bold font-headline">Optimizing Video...</h2>
+                        <h2 className="text-2xl font-bold font-headline">Optimizing File...</h2>
                         <Progress value={progress} className="w-full h-2" />
                         <p className="text-lg font-medium text-primary">{Math.floor(progress)}%</p>
                     </div>
@@ -280,7 +293,7 @@ export function VideoProcessor() {
                         </div>
                         <div>
                             <h2 className="text-2xl font-bold font-headline">Compression Complete!</h2>
-                            <p className="text-muted-foreground mt-1">Your video is ready for the world.</p>
+                            <p className="text-muted-foreground mt-1">Your file is ready for the world.</p>
                         </div>
                         <div className="p-4 bg-secondary rounded-lg border border-border space-y-3">
                              <div className="flex justify-around text-center">
@@ -301,7 +314,7 @@ export function VideoProcessor() {
                         <div className="flex flex-col sm:flex-row gap-2">
                              <Button className="w-full" size="lg" onClick={handleDownload}>
                                 <Download className="mr-2 h-5 w-5" />
-                                Download Video
+                                Download File
                             </Button>
                             <Button variant="outline" className="w-full" size="lg" onClick={reset}>
                                 <RotateCcw className="mr-2 h-5 w-5" />
