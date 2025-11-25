@@ -31,7 +31,7 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="w-full py-16 md:py-24 lg:py-32">
+      <section className="w-full py-16 md:py-24">
         <div className="container px-4 md:px-6">
           <div className="grid gap-12 md:grid-cols-3">
             <div className="flex flex-col items-center text-center space-y-3">
@@ -60,7 +60,7 @@ export default function Home() {
       </section>
 
       {/* How it Works Section */}
-        <section className="w-full py-16 md:py-24 lg:py-32 bg-secondary">
+        <section className="w-full py-16 md:py-24 bg-secondary">
             <div className="container px-4 md:px-6">
                 <div className="max-w-xl mx-auto text-center mb-12">
                     <h2 className="text-3xl md:text-4xl font-bold font-headline">How It Works in 3 Simple Steps</h2>
