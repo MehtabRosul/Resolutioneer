@@ -4,7 +4,6 @@ import { useState, useMemo, useEffect, type DragEvent } from 'react';
 import {
   UploadCloud,
   FileVideo,
-  Settings2,
   Download,
   Loader2,
   X,
@@ -12,6 +11,7 @@ import {
   FileCheck,
   RotateCcw,
   Sparkles,
+  ArrowRight,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -53,6 +53,7 @@ export function VideoProcessor() {
   const [profile, setProfile] = useState<string>(compressionProfiles[4].id);
   const [isDragging, setIsDragging] = useState(false);
   const { toast } = useToast();
+  const [videoPreview, setVideoPreview] = useState<string | null>(null);
 
   const handleFileSelect = (files: FileList | null) => {
     if (files && files.length > 0) {
@@ -66,6 +67,8 @@ export function VideoProcessor() {
         return;
       }
       setFile(selectedFile);
+      const videoUrl = URL.createObjectURL(selectedFile);
+      setVideoPreview(videoUrl);
       setStep('options');
       setProgress(0);
     }
@@ -98,7 +101,11 @@ export function VideoProcessor() {
   };
 
   const reset = () => {
+    if (videoPreview) {
+        URL.revokeObjectURL(videoPreview);
+    }
     setFile(null);
+    setVideoPreview(null);
     setStep('upload');
     setProgress(0);
   };
@@ -109,7 +116,7 @@ export function VideoProcessor() {
         setProgress((prev) => {
           if (prev >= 100) {
             clearInterval(interval);
-            setStep('complete');
+            setTimeout(() => setStep('complete'), 500);
             return 100;
           }
           return prev + Math.random() * 5;
@@ -118,6 +125,15 @@ export function VideoProcessor() {
       return () => clearInterval(interval);
     }
   }, [step]);
+  
+  // Clean up object URL on component unmount
+  useEffect(() => {
+    return () => {
+      if (videoPreview) {
+        URL.revokeObjectURL(videoPreview);
+      }
+    };
+  }, [videoPreview]);
 
   const fileDetails = useMemo(() => {
     if (!file) return null;
@@ -133,145 +149,147 @@ export function VideoProcessor() {
     };
   }, [file]);
 
-  const renderContent = () => {
-    switch (step) {
-      case 'upload':
-        return (
-          <>
-            <CardHeader className="text-center">
-                <div className="mx-auto bg-primary/10 p-4 rounded-full">
-                    <UploadCloud className="w-10 h-10 text-primary" />
-                </div>
-              <CardTitle className="text-2xl font-headline mt-4">Upload Your Video</CardTitle>
-              <CardDescription>Drag & drop a file or click to select</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div
-                className={cn(
-                  'relative flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg transition-colors duration-300',
-                  isDragging ? 'border-primary bg-primary/10' : 'border-border/50 hover:border-primary/50'
+  return (
+    <Card className="shadow-2xl shadow-primary/10 bg-card/80 backdrop-blur-xl border-border/20 w-full overflow-hidden">
+        <div className="grid md:grid-cols-2">
+            {/* Left Side - Preview & Upload */}
+            <div className={cn("p-6 md:p-8 flex flex-col justify-center", step !== 'upload' ? 'bg-secondary/50' : 'bg-transparent')}>
+                {step === 'upload' && (
+                    <div
+                        className={cn(
+                        'relative flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-lg transition-colors duration-300 aspect-video',
+                        isDragging ? 'border-primary bg-primary/10' : 'border-border/50 hover:border-primary/50'
+                        )}
+                        onDragEnter={handleDragEnter}
+                        onDragLeave={handleDragLeave}
+                        onDragOver={handleDragOver}
+                        onDrop={handleDrop}
+                    >
+                         <div className="text-center">
+                            <UploadCloud className="w-12 h-12 text-muted-foreground/50 mx-auto mb-4" />
+                            <h3 className="text-lg font-medium text-foreground">Drag & drop your video</h3>
+                            <p className="text-muted-foreground text-sm mb-4">or click to browse</p>
+                            <Button variant="outline" size="sm" onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>
+                                Select File
+                            </Button>
+                         </div>
+                        <input
+                            type="file"
+                            accept="video/*"
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                            onChange={(e) => handleFileSelect(e.target.files)}
+                            aria-label="Upload video"
+                        />
+                    </div>
                 )}
-                onDragEnter={handleDragEnter}
-                onDragLeave={handleDragLeave}
-                onDragOver={handleDragOver}
-                onDrop={handleDrop}
-              >
-                <FileVideo className="w-16 h-16 text-muted-foreground/50 mb-4" />
-                <Button variant="outline" onClick={() => document.querySelector<HTMLInputElement>('input[type="file"]')?.click()}>
-                  Select File
-                </Button>
-                <input
-                  type="file"
-                  accept="video/*"
-                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  onChange={(e) => handleFileSelect(e.target.files)}
-                />
-              </div>
-            </CardContent>
-          </>
-        );
-      case 'options':
-        return (
-          <>
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                  <div>
-                    <CardTitle className="text-2xl font-headline">Compression Settings</CardTitle>
-                    <CardDescription>Choose an optimized profile for your video</CardDescription>
-                  </div>
-                  <Button variant="ghost" size="icon" className="w-8 h-8 flex-shrink-0" onClick={reset}>
-                    <X className="h-4 w-4" />
-                    <span className="sr-only">Cancel</span>
-                  </Button>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="p-4 bg-secondary rounded-lg flex items-center gap-4 border border-border">
-                <FileCheck className="w-8 h-8 text-primary" />
-                <div>
-                  <p className="font-medium text-foreground truncate" title={fileDetails?.name}>{fileDetails?.name}</p>
-                  <p className="text-sm text-muted-foreground">Size: {fileDetails?.size}</p>
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="compression-profile">Compression Profile</Label>
-                <Select value={profile} onValueChange={setProfile}>
-                  <SelectTrigger id="compression-profile" className="w-full">
-                    <SelectValue placeholder="Select a profile" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {compressionProfiles.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Button className="w-full" size="lg" onClick={startCompression}>
-                <Sparkles className="mr-2 h-5 w-5" />
-                Compress Video
-              </Button>
-            </CardFooter>
-          </>
-        );
-      case 'compressing':
-        return (
-          <>
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl font-headline">Compressing Video</CardTitle>
-              <CardDescription>Please wait while we work our magic...</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center justify-center p-8 space-y-4">
-              <Loader2 className="w-12 h-12 text-primary animate-spin" />
-              <Progress value={progress} className="w-full h-3" />
-              <p className="text-lg font-medium text-primary">{Math.floor(progress)}%</p>
-            </CardContent>
-          </>
-        );
-      case 'complete':
-        return (
-          <>
-            <CardHeader className="text-center">
-              <CheckCircle2 className="w-16 h-16 text-green-500 mx-auto mb-4"/>
-              <CardTitle className="text-2xl font-headline">Compression Complete!</CardTitle>
-              <CardDescription>Your video is ready for download.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="p-4 bg-secondary rounded-lg border border-border space-y-3">
-                    <p className="font-medium text-foreground truncate text-center" title={fileDetails?.name}>{fileDetails?.name}</p>
-                    <div className="flex justify-around text-center">
-                        <div>
-                            <div className="text-xs text-muted-foreground">Original</div>
-                            <div className="font-bold text-foreground">{fileDetails?.size}</div>
-                        </div>
-                         <div>
-                            <div className="text-xs text-muted-foreground">New Size</div>
-                            <div className="font-bold text-foreground">{fileDetails?.newSize}</div>
-                        </div>
-                        <div>
-                            <div className="text-xs text-muted-foreground">Reduction</div>
-                            <Badge variant="secondary" className="text-green-400 border-green-400/20">{fileDetails?.reduction} Saved</Badge>
+                {step !== 'upload' && videoPreview && (
+                    <div className="w-full aspect-video rounded-lg overflow-hidden bg-black relative group">
+                        <video src={videoPreview} controls className="w-full h-full object-contain" />
+                        <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button variant="destructive" size="icon" className="h-8 w-8" onClick={reset}>
+                                <X className="h-4 w-4" />
+                                <span className="sr-only">Remove Video</span>
+                            </Button>
                         </div>
                     </div>
-                </div>
-            </CardContent>
-            <CardFooter className="flex flex-col sm:flex-row gap-2 pt-6">
-              <Button className="w-full" size="lg" onClick={() => toast({ title: 'Download Started!', description: 'Your video is on its way.'})}>
-                <Download className="mr-2 h-5 w-5" />
-                Download
-              </Button>
-              <Button variant="outline" className="w-full" size="lg" onClick={reset}>
-                <RotateCcw className="mr-2 h-5 w-5" />
-                Compress Another
-              </Button>
-            </CardFooter>
-          </>
-        );
-    }
-  };
+                )}
+            </div>
+            
+            {/* Right Side - Steps */}
+            <div className="p-6 md:p-8 flex flex-col justify-center">
+                {step === 'upload' && (
+                    <div className="text-center md:text-left">
+                        <div className="mx-auto md:mx-0 bg-primary/10 p-3 rounded-full w-fit mb-4">
+                            <Sparkles className="w-6 h-6 text-primary" />
+                        </div>
+                        <h2 className="text-2xl font-bold font-headline text-foreground">Start Compressing</h2>
+                        <p className="text-muted-foreground mt-2">Begin by uploading your video file. Our tool will automatically prepare it for optimization.</p>
+                    </div>
+                )}
 
-  return <Card className="shadow-2xl shadow-primary/5 bg-card/80 backdrop-blur-sm border-border/30">{renderContent()}</Card>;
+                {step === 'options' && (
+                    <div className="space-y-6">
+                        <div>
+                            <h2 className="text-2xl font-bold font-headline text-foreground">Choose Your Settings</h2>
+                            <p className="text-muted-foreground mt-1">Select a profile to optimize your video for any platform.</p>
+                        </div>
+                        <div className="p-4 bg-secondary rounded-lg flex items-center gap-4 border border-border">
+                            <FileCheck className="w-6 h-6 text-primary flex-shrink-0" />
+                            <div>
+                                <p className="font-medium text-foreground truncate" title={fileDetails?.name}>{fileDetails?.name}</p>
+                                <p className="text-sm text-muted-foreground">Original Size: {fileDetails?.size}</p>
+                            </div>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="compression-profile">Compression Profile</Label>
+                            <Select value={profile} onValueChange={setProfile}>
+                                <SelectTrigger id="compression-profile" className="w-full">
+                                    <SelectValue placeholder="Select a profile" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {compressionProfiles.map((p) => (
+                                    <SelectItem key={p.id} value={p.id}>
+                                        {p.name}
+                                    </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                        <Button className="w-full" size="lg" onClick={startCompression}>
+                            Compress Video
+                            <ArrowRight className="ml-2 h-4 w-4" />
+                        </Button>
+                    </div>
+                )}
+
+                {step === 'compressing' && (
+                     <div className="flex flex-col items-center justify-center text-center space-y-4">
+                        <Loader2 className="w-12 h-12 text-primary animate-spin" />
+                        <h2 className="text-2xl font-bold font-headline">Optimizing Video...</h2>
+                        <Progress value={progress} className="w-full h-2" />
+                        <p className="text-lg font-medium text-primary">{Math.floor(progress)}%</p>
+                    </div>
+                )}
+
+                {step === 'complete' && (
+                    <div className="space-y-6 text-center">
+                         <div className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto">
+                            <CheckCircle2 className="w-8 h-8"/>
+                        </div>
+                        <div>
+                            <h2 className="text-2xl font-bold font-headline">Compression Complete!</h2>
+                            <p className="text-muted-foreground mt-1">Your video is ready for the world.</p>
+                        </div>
+                        <div className="p-4 bg-secondary rounded-lg border border-border space-y-3">
+                             <div className="flex justify-around text-center">
+                                <div>
+                                    <div className="text-xs text-muted-foreground">Original</div>
+                                    <div className="font-bold text-lg text-foreground line-through">{fileDetails?.size}</div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">New Size</div>
+                                    <div className="font-bold text-lg text-primary">{fileDetails?.newSize}</div>
+                                </div>
+                                <div>
+                                    <div className="text-xs text-muted-foreground">Reduction</div>
+                                    <Badge variant="secondary" className="font-bold text-lg text-green-400 border-green-400/20">{fileDetails?.reduction}</Badge>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                             <Button className="w-full" size="lg" onClick={() => toast({ title: 'Download Started!', description: 'Your video is on its way.'})}>
+                                <Download className="mr-2 h-5 w-5" />
+                                Download Video
+                            </Button>
+                            <Button variant="outline" className="w-full" size="lg" onClick={reset}>
+                                <RotateCcw className="mr-2 h-5 w-5" />
+                                Start Over
+                            </Button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    </Card>
+  );
 }
