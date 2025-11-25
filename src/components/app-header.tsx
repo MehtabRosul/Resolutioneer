@@ -31,6 +31,20 @@ export function AppHeader() {
           </Link>
         </div>
 
+        <div className="hidden md:flex items-center space-x-6 text-sm font-medium">
+          <Link
+              href={'/'}
+              className={cn(
+                'transition-colors hover:text-primary',
+                pathname === '/'
+                  ? 'text-foreground'
+                  : 'text-muted-foreground'
+              )}
+            >
+              Home
+            </Link>
+        </div>
+
         <div className="flex items-center justify-end space-x-2 ml-4">
           <Button asChild className="hidden sm:flex">
             <Link href="/compress">
