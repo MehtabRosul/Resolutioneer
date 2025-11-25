@@ -9,10 +9,6 @@ import { Menu, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
 
-const navLinks = [
-  { href: '/about', label: 'About' },
-];
-
 export function AppHeader() {
   const pathname = usePathname();
   const [isSheetOpen, setSheetOpen] = useState(false);
@@ -29,12 +25,6 @@ export function AppHeader() {
             <Logo />
           </Link>
         </div>
-
-        <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-          <Link href="/about" className={cn("transition-colors hover:text-primary", pathname === "/about" ? "text-foreground" : "text-muted-foreground")}>
-            About
-          </Link>
-        </nav>
 
         <div className="flex items-center justify-end space-x-2 ml-4">
           <Button asChild className="hidden sm:flex">
@@ -75,18 +65,6 @@ export function AppHeader() {
                       )}
                     >
                       Home
-                    </Link>
-                   <Link
-                      href={'/about'}
-                      onClick={() => setSheetOpen(false)}
-                      className={cn(
-                        'text-lg font-medium transition-colors hover:text-primary',
-                        pathname === '/about'
-                          ? 'text-primary'
-                          : 'text-muted-foreground'
-                      )}
-                    >
-                      About
                     </Link>
                   <Button asChild size="lg" className="mt-4">
                     <Link
