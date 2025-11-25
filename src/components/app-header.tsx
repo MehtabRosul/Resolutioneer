@@ -7,11 +7,16 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Menu, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 export function AppHeader() {
   const pathname = usePathname();
   const [isSheetOpen, setSheetOpen] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 shadow-sm shadow-primary/5">
@@ -20,7 +25,7 @@ export function AppHeader() {
           <Link
             href="/"
             className="flex items-center space-x-2"
-            onClick={() => setSheetOpen(false)}
+            onClick={() => isClient && setSheetOpen(false)}
           >
             <Logo />
           </Link>
@@ -35,50 +40,52 @@ export function AppHeader() {
           </Button>
 
           {/* Mobile Navigation */}
-          <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] sm:w-[400px]">
-              <div className="p-4">
-                 <div className="mb-8">
+          {isClient && (
+            <Sheet open={isSheetOpen} onOpenChange={setSheetOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" className="md:hidden">
+                  <Menu className="h-5 w-5" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                <div className="p-4">
+                   <div className="mb-8">
+                      <Link
+                        href="/"
+                        className="flex items-center space-x-2"
+                        onClick={() => setSheetOpen(false)}
+                      >
+                        <Logo />
+                      </Link>
+                    </div>
+                  <nav className="flex flex-col gap-4">
                     <Link
-                      href="/"
-                      className="flex items-center space-x-2"
-                      onClick={() => setSheetOpen(false)}
-                    >
-                      <Logo />
-                    </Link>
-                  </div>
-                <nav className="flex flex-col gap-4">
-                  <Link
-                      href={'/'}
-                      onClick={() => setSheetOpen(false)}
-                      className={cn(
-                        'text-lg font-medium transition-colors hover:text-primary',
-                        pathname === '/'
-                          ? 'text-primary'
-                          : 'text-muted-foreground'
-                      )}
-                    >
-                      Home
-                    </Link>
-                  <Button asChild size="lg" className="mt-4">
-                    <Link
-                      href="/compress"
-                      onClick={() => setSheetOpen(false)}
-                    >
-                      <Sparkles className="mr-2 h-5 w-5" />
-                      Compress File
-                    </Link>
-                  </Button>
-                </nav>
-              </div>
-            </SheetContent>
-          </Sheet>
+                        href={'/'}
+                        onClick={() => setSheetOpen(false)}
+                        className={cn(
+                          'text-lg font-medium transition-colors hover:text-primary',
+                          pathname === '/'
+                            ? 'text-primary'
+                            : 'text-muted-foreground'
+                        )}
+                      >
+                        Home
+                      </Link>
+                    <Button asChild size="lg" className="mt-4">
+                      <Link
+                        href="/compress"
+                        onClick={() => setSheetOpen(false)}
+                      >
+                        <Sparkles className="mr-2 h-5 w-5" />
+                        Compress File
+                      </Link>
+                    </Button>
+                  </nav>
+                </div>
+              </SheetContent>
+            </Sheet>
+          )}
         </div>
       </div>
     </header>
